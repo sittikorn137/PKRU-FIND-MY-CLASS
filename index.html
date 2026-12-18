@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PKRU-MAP TEST01</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #F5F5F5; }
+    #map { position: fixed; inset: 0; height: 100%; height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    #unity-canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px;
+      text-align: center; color: #171717; background: #F5F5F5; font: 18px system-ui, sans-serif; padding: 24px; }
+    #loading strong { color: #F56A00; font-size: 24px; letter-spacing: -.5px; }
+    progress { width: min(280px, 75vw); accent-color: #F56A00; height: 8px; }
+    #warning { position: fixed; left: 12px; right: 12px; top: 12px; z-index: 2;
+      background: #fff1db; color: #512c06; font: 16px system-ui; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #warning:not(:empty) { padding: 16px; }
+  </style>
+</head>
+<body>
+  <main id="map"><canvas id="unity-canvas" tabindex="0" aria-label="แผนที่มหาวิทยาลัย PKRU"></canvas></main>
+  <div id="loading" role="status"><strong>PKRU FIND MY CLASS</strong>กำลังโหลดแผนที่มหาวิทยาลัย<progress id="progress" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress></div>
+  <div id="warning" role="alert"></div>
+  <script src="Build/WEB3D.loader.js"></script>
+  <script>
+    const canvas = document.getElementById('unity-canvas');
+    // Modest Retina budget (at most 2.25x pixels), not the device's full 3x DPR.
+    // UI reads the CSS width separately, preserving CSS-sized controls and breakpoints.
+    const mobileCanvas = matchMedia('(pointer: coarse)').matches;
+    const query = new URLSearchParams(window.location.search);
+    const debugPerf = query.get('pkruDebug') === '1';
+    window.pkruPerfEnabled = debugPerf;
+    const requestedDpr = Number(query.get('dpr'));
+    const renderDpr = debugPerf && [1, 1.25, 1.5].includes(requestedDpr)
+      ? requestedDpr : mobileCanvas ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+    if (debugPerf) {
+      const panel = document.createElement('details');
+      panel.style.cssText = 'position:fixed;z-index:5;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);max-width:96vw;background:#171717ed;color:white;padding:8px;font:12px monospace';
+      const summary = document.createElement('summary'); summary.textContent = 'PKRU DEBUG (waiting for Unity frames)';
+      const output = document.createElement('pre'); output.style.margin = '8px 0';
+      panel.append(summary, output);
+      for (const dpr of [1, 1.25, 1.5]) {
+        const link = document.createElement('a');
+        const url = new URL(window.location.href); url.searchParams.set('pkruDebug', '1'); url.searchParams.set('dpr', dpr);
+        link.href = url.href; link.textContent = ' DPR ' + dpr + ' '; link.style.color = '#ffad70';
+        panel.append(link);
+      }
+      document.body.append(panel);
+      const metric = (v, digits = 0) => v < 0 ? 'N/A' : v.toFixed(digits);
+      // Called once per sampling window by Unity Update, NOT browser requestAnimationFrame.
+      window.pkruReport = (fps, mean, p95, max, slow, width, height, main, gc, managed, heap, draws, standardDraws, passes, triangles, vertices) => {
+        summary.textContent = 'DEBUG ' + fps.toFixed(1) + ' FPS / ' + mean.toFixed(1) + ' ms';
+        output.textContent = 'Unity mean/p95/max ms: ' + [mean,p95,max].map(v => v.toFixed(1)).join(' / ')
+          + '\nFrames >50ms: ' + slow + '\nDPR requested/effective: ' + renderDpr + ' / ' + (width / Math.max(1, canvas.clientWidth)).toFixed(2)
+          + '\nCSS: ' + canvas.clientWidth + 'x' + canvas.clientHeight + ' Render: ' + width + 'x' + height
+          + '\nMain thread snapshot ms (incl waits): ' + metric(main, 2) + '\nGPU ms: NOT VERIFIED'
+          + '\nGC bytes/frame: ' + metric(gc) + '\nManaged/Wasm heap MiB: ' + (managed/1048576).toFixed(1) + ' / ' + (heap/1048576).toFixed(1)
+          + '\nDraw SRP/standard (subsets): ' + metric(draws) + ' / ' + metric(standardDraws)
+          + '\nSetPass: ' + metric(passes)
+          + '\nTriangles/Vertices: ' + metric(triangles) + ' / ' + metric(vertices);
+      };
+    }
+    canvas.addEventListener('contextmenu', event => event.preventDefault());
+    canvas.addEventListener('wheel', event => event.preventDefault(), { passive: false });
+    createUnityInstance(canvas, {
+      arguments: [],
+      dataUrl: 'Build/WEB3D.data.unityweb',
+      frameworkUrl: 'Build/WEB3D.framework.js.unityweb',
+      codeUrl: 'Build/WEB3D.wasm.unityweb',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "DefaultCompany",
+      productName: "PKRU-MAP TEST01",
+      productVersion: "0.1.0",
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: renderDpr,
+      showBanner: (message, type) => {
+        const banner = document.getElementById('warning');
+        banner.textContent = message;
+        if (type !== 'error') setTimeout(() => { if (banner.textContent === message) banner.textContent = ''; }, 6000);
+      }
+    }, value => { document.getElementById('progress').value = value; })
+      .then(instance => { window.pkruUnity = instance; document.getElementById('loading').style.display = 'none'; })
+      .catch(error => { document.getElementById('loading').style.display = 'none'; document.getElementById('warning').textContent = String(error); });
+  </script>
+</body>
+</html>

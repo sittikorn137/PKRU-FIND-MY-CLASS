@@ -17,6 +17,11 @@
     #warning { position: fixed; left: 12px; right: 12px; top: 12px; z-index: 2;
       background: #fff1db; color: #512c06; font: 16px system-ui; white-space: pre-wrap; overflow-wrap: anywhere; }
     #warning:not(:empty) { padding: 16px; }
+    /* Unity creates its keyboard field under body and focuses it immediately. */
+    @supports (-webkit-touch-callout: none) {
+      body > div > input[type="text"]:first-child,
+      body > div > textarea:first-child { font-size: 16px; }
+    }
   </style>
 </head>
 <body>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>PKRU MAP - FineMyClass</title>
+  <title>PKRU-MAP TEST01</title>
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #F5F5F5; }
@@ -28,7 +28,7 @@
   <main id="map"><canvas id="unity-canvas" tabindex="0" aria-label="แผนที่มหาวิทยาลัย PKRU"></canvas></main>
   <div id="loading" role="status"><strong>PKRU FIND MY CLASS</strong>กำลังโหลดแผนที่มหาวิทยาลัย<progress id="progress" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress></div>
   <div id="warning" role="alert"></div>
-  <script src="Build/WEB3D.loader.js"></script>
+  <script src="Build/WEB.loader.js"></script>
   <script>
     const canvas = document.getElementById('unity-canvas');
     // Modest Retina budget (at most 2.25x pixels), not the device's full 3x DPR.
@@ -71,9 +71,9 @@
     canvas.addEventListener('wheel', event => event.preventDefault(), { passive: false });
     createUnityInstance(canvas, {
       arguments: [],
-      dataUrl: 'Build/WEB3D.data.unityweb',
-      frameworkUrl: 'Build/WEB3D.framework.js.unityweb',
-      codeUrl: 'Build/WEB3D.wasm.unityweb',
+      dataUrl: 'Build/WEB.data.unityweb',
+      frameworkUrl: 'Build/WEB.framework.js.unityweb',
+      codeUrl: 'Build/WEB.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "PKRU-MAP TEST01",

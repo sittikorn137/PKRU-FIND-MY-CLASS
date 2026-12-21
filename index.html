@@ -45,7 +45,7 @@
   <main id="map"><canvas id="unity-canvas" tabindex="0" aria-label="แผนที่มหาวิทยาลัย PKRU"></canvas></main>
   <div id="loading" role="status"><strong>PKRU FIND MY CLASS</strong>กำลังโหลดแผนที่มหาวิทยาลัย<progress id="progress" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress></div>
   <div id="warning" role="alert"></div>
-  <script src="Build/WEB_V1.2.loader.js"></script>
+  <script src="Build/UI New.loader.js"></script>
   <script>
     const canvas = document.getElementById('unity-canvas');
     // Modest Retina budget (at most 2.25x pixels), not the device's full 3x DPR.
@@ -88,9 +88,9 @@
     canvas.addEventListener('wheel', event => event.preventDefault(), { passive: false });
     createUnityInstance(canvas, {
       arguments: [],
-      dataUrl: 'Build/WEB_V1.2.data.unityweb',
-      frameworkUrl: 'Build/WEB_V1.2.framework.js.unityweb',
-      codeUrl: 'Build/WEB_V1.2.wasm.unityweb',
+      dataUrl: 'Build/UI New.data.unityweb',
+      frameworkUrl: 'Build/UI New.framework.js.unityweb',
+      codeUrl: 'Build/UI New.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "PKRU-MAP TEST01",

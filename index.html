@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="th">
 <head>
+  <meta name="pkru-build" content="WEB-TEACHER-DEMO-4">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PKRU MAP - FineMyClass</title>
@@ -45,7 +46,7 @@
   <main id="map"><canvas id="unity-canvas" tabindex="0" aria-label="แผนที่มหาวิทยาลัย PKRU"></canvas></main>
   <div id="loading" role="status"><strong>PKRU FIND MY CLASS</strong>กำลังโหลดแผนที่มหาวิทยาลัย<progress id="progress" max="1" value="0" aria-label="ความคืบหน้าการโหลด"></progress></div>
   <div id="warning" role="alert"></div>
-  <script src="Build/WEBUI01.loader.js"></script>
+  <script src="Build/WEB-TEACHER-DEMO-4.loader.js"></script>
   <script>
     const canvas = document.getElementById('unity-canvas');
     // Modest Retina budget (at most 2.25x pixels), not the device's full 3x DPR.
@@ -88,13 +89,13 @@
     canvas.addEventListener('wheel', event => event.preventDefault(), { passive: false });
     createUnityInstance(canvas, {
       arguments: [],
-      dataUrl: 'Build/WEBUI01.data.unityweb',
-      frameworkUrl: 'Build/WEBUI01.framework.js.unityweb',
-      codeUrl: 'Build/WEBUI01.wasm.unityweb',
+      dataUrl: 'Build/WEB-TEACHER-DEMO-4.data.unityweb',
+      frameworkUrl: 'Build/WEB-TEACHER-DEMO-4.framework.js.unityweb',
+      codeUrl: 'Build/WEB-TEACHER-DEMO-4.wasm.unityweb',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "PKRU-MAP TEST01",
-      productVersion: "0.1.0",
+      productVersion: "WEB-TEACHER-DEMO-4",
       matchWebGLToCanvasSize: true,
       devicePixelRatio: renderDpr,
       showBanner: (message, type) => {
